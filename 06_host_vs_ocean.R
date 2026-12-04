@@ -126,8 +126,8 @@ saveRDS(
 
 # Table S17: host vs. ocean prevalence of all prokaryotic OTUs
 
-table_s9 <- readRDS(
+prevalence_table <- readRDS(
   'prevalence_exclusivity.rds'
 )
 
-write.csv(table_s9, 'Table_S17.csv', row.names = FALSE)
+write.csv(prevalence_table, 'Table_S17.csv', row.names = FALSE)

@@ -143,6 +143,6 @@ saveRDS(redund_per_sample, 'redundancy_per_sample.rds')
 
 # Table S19: evidence matrix
 
-evidence_matrix_s13 <- readRDS('evidence_matrix.rds')
+evidence_table <- readRDS('evidence_matrix.rds')
 
-write.csv(evidence_matrix_s13, 'Table_S19.csv', row.names = FALSE)
+write.csv(evidence_table, 'Table_S19.csv', row.names = FALSE)

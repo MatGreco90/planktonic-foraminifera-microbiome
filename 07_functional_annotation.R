@@ -140,14 +140,14 @@ saveRDS(
 
 # Table S7: excluded FAPROTAX categories
 
-table_s11 <- data.frame(excluded_faprotax_category = to_remove)
+excluded_faprotax <- data.frame(excluded_faprotax_category = to_remove)
 
-write.csv(table_s11, 'Table_S7.csv', row.names = FALSE)
+write.csv(excluded_faprotax, 'Table_S7.csv', row.names = FALSE)
 
 # Table S18: edgeR results for all functions
 
-edgeR_res_s12 <- readRDS(
+edger_table <- readRDS(
   'edger_functions.rds'
 )
 
-write.csv(edgeR_res_s12, 'Table_S18.csv', row.names = FALSE)
+write.csv(edger_table, 'Table_S18.csv', row.names = FALSE)

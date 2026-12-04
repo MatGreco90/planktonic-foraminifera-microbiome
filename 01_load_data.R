@@ -86,7 +86,7 @@ saveRDS(chl_df, 'chloroplast.rds')
 
 # Design summary: pools per species, clade, habitat and photosymbiosis (Table S6)
 
-table_s2_design <- meta %>%
+design_summary <- meta %>%
   mutate(
     habitat = case_when(
       grepl('SUR', habitat) ~ 'Surface-dwellers',
@@ -99,4 +99,4 @@ table_s2_design <- meta %>%
   summarise(n_pools = n(), .groups = 'drop') %>%
   arrange(clade, habitat, species)
 
-write.csv(table_s2_design, 'Table_S6.csv', row.names = FALSE)
+write.csv(design_summary, 'Table_S6.csv', row.names = FALSE)

@@ -9,52 +9,52 @@ library(tidyverse)
 library(phyloseq)
 
 
-ps_full_prok_s8 <- readRDS('ps_forams_tara_prok.rds')
-tax_df_s8 <- as.data.frame(tax_table(ps_full_prok_s8)) %>%
+ps_full_prok <- readRDS('ps_forams_tara_prok.rds')
+tax_df <- as.data.frame(tax_table(ps_full_prok)) %>%
   rownames_to_column('OTU')
 
-md_s8 <- as(sample_data(ps_full_prok_s8), 'data.frame') %>% rownames_to_column('sample')
-mat_s8 <- as(otu_table(ps_full_prok_s8), 'matrix')
-if (!taxa_are_rows(ps_full_prok_s8)) mat_s8 <- t(mat_s8)
-relabund_s8 <- sweep(mat_s8, 2, colSums(mat_s8), '/') * 100
-foram_samples_s8 <- md_s8 %>% filter(sample_type == 'Foraminifera') %>% pull(sample)
+md <- as(sample_data(ps_full_prok), 'data.frame') %>% rownames_to_column('sample')
+mat <- as(otu_table(ps_full_prok), 'matrix')
+if (!taxa_are_rows(ps_full_prok)) mat <- t(mat)
+relabund <- sweep(mat, 2, colSums(mat), '/') * 100
+foram_samples <- md %>% filter(sample_type == 'Foraminifera') %>% pull(sample)
 
-relabund_long_s8 <- as.data.frame(relabund_s8[, foram_samples_s8, drop = FALSE]) %>%
+relabund_long <- as.data.frame(relabund[, foram_samples, drop = FALSE]) %>%
   rownames_to_column('OTU') %>%
   pivot_longer(-OTU, names_to = 'sample', values_to = 'rel_abund') %>%
-  left_join(tax_df_s8 %>% select(OTU, family, order, genus), by = 'OTU') %>%
-  left_join(md_s8 %>% select(sample, species), by = 'sample')
+  left_join(tax_df %>% select(OTU, family, order, genus), by = 'OTU') %>%
+  left_join(md %>% select(sample, species), by = 'sample')
 
-panelA_df_s8 <- relabund_long_s8 %>%
+panelA_df <- relabund_long %>%
   filter(species == 'Neogloboquadrina incompta', order %in% c('Alteromonadales', 'Vibrionales')) %>%
   group_by(sample) %>% summarise(pct = sum(rel_abund), .groups = 'drop') %>%
   mutate(sample_label = c('JL-19', 'JL-20')[match(sample, sort(unique(sample)))])
 
-npach_samples_all_s8 <- md_s8 %>% filter(species == 'Neogloboquadrina pachyderma') %>% pull(sample)
-npach_samples_baffin_s8 <- intersect(npach_samples_all_s8, c('jl3_metagenome_bins', 'jl4_metagenome_bins'))
-npach_core_genera_s8 <- c('Pseudoalteromonas', 'Paraglaciecola', 'Tenacibaculum', 'Bradyrhizobium')
+npach_samples_all <- md %>% filter(species == 'Neogloboquadrina pachyderma') %>% pull(sample)
+npach_samples_baffin <- intersect(npach_samples_all, c('jl3_metagenome_bins', 'jl4_metagenome_bins'))
+npach_core_genera <- c('Pseudoalteromonas', 'Paraglaciecola', 'Tenacibaculum', 'Bradyrhizobium')
 
-check_occ_s8 <- function(samples) {
-  out <- map_dfr(npach_core_genera_s8, function(g) {
-    otus <- tax_df_s8 %>% filter(genus == g) %>% pull(OTU)
-    sub <- mat_s8[rownames(mat_s8) %in% otus, samples, drop = FALSE]
+check_occ <- function(samples) {
+  out <- map_dfr(npach_core_genera, function(g) {
+    otus <- tax_df %>% filter(genus == g) %>% pull(OTU)
+    sub <- mat[rownames(mat) %in% otus, samples, drop = FALSE]
     tibble(taxon = g, n_present = sum(colSums(sub) > 0), n_samples = length(samples), n_reads = sum(sub))
   })
-  halieaceae_otus <- tax_df_s8 %>% filter(family == 'Halieaceae') %>% pull(OTU)
-  sub <- mat_s8[rownames(mat_s8) %in% halieaceae_otus, samples, drop = FALSE]
+  halieaceae_otus <- tax_df %>% filter(family == 'Halieaceae') %>% pull(OTU)
+  sub <- mat[rownames(mat) %in% halieaceae_otus, samples, drop = FALSE]
   bind_rows(out, tibble(taxon = 'Halieaceae', n_present = sum(colSums(sub) > 0), n_samples = length(samples), n_reads = sum(sub)))
 }
 
-npach_core_occ_s8 <- check_occ_s8(npach_samples_baffin_s8) %>% mutate(pct_pools = 100 * n_present / n_samples)
+npach_core_occ <- check_occ(npach_samples_baffin) %>% mutate(pct_pools = 100 * n_present / n_samples)
 
-panelC_df_s8 <- relabund_long_s8 %>%
+panelC_df <- relabund_long %>%
   filter(species == 'Globigerina bulloides', grepl('Synechococcus|Cyanobium', genus, ignore.case = TRUE)) %>%
   group_by(sample) %>% summarise(pct = sum(rel_abund), .groups = 'drop') %>%
   mutate(sample_label = c('JL-01', 'JL-02')[match(sample, sort(unique(sample)))])
 
 # Published values (Bird et al. 2025, N. pachyderma core taxa)
 
-bird2025_ref_s8 <- tribble(
+bird2025_taxa <- tribble(
   ~taxon,               ~ref_pct,
   'Pseudoalteromonas',  25 / 28 * 100,
   'Paraglaciecola',     25 / 28 * 100,
@@ -63,19 +63,19 @@ bird2025_ref_s8 <- tribble(
   'Bradyrhizobium',     23 / 28 * 100
 )
 
-taxon_order_s8 <- rev(c('Pseudoalteromonas', 'Paraglaciecola', 'Tenacibaculum', 'Halieaceae', 'Bradyrhizobium'))
-panelB_df_s8 <- npach_core_occ_s8 %>%
-  left_join(bird2025_ref_s8, by = 'taxon') %>%
-  mutate(taxon = factor(paste0('*', taxon, '*'), levels = paste0('*', taxon_order_s8, '*')))
-bird2025_ref_s8 <- bird2025_ref_s8 %>%
-  mutate(taxon = factor(paste0('*', taxon, '*'), levels = paste0('*', taxon_order_s8, '*')))
+taxon_order <- rev(c('Pseudoalteromonas', 'Paraglaciecola', 'Tenacibaculum', 'Halieaceae', 'Bradyrhizobium'))
+panelB_df <- npach_core_occ %>%
+  left_join(bird2025_taxa, by = 'taxon') %>%
+  mutate(taxon = factor(paste0('*', taxon, '*'), levels = paste0('*', taxon_order, '*')))
+bird2025_taxa <- bird2025_taxa %>%
+  mutate(taxon = factor(paste0('*', taxon, '*'), levels = paste0('*', taxon_order, '*')))
 
 saveRDS(
   list(
-    panelA = panelA_df_s8,
-    panelB = panelB_df_s8,
-    panelC = panelC_df_s8,
-    bird2025_ref = bird2025_ref_s8
+    panelA = panelA_df,
+    panelB = panelB_df,
+    panelC = panelC_df,
+    bird2025_ref = bird2025_taxa
   ),
   'literature_comparison.rds'
 )

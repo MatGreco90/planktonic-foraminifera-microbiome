@@ -134,24 +134,24 @@ saveRDS(
 
 # Table S9: per-OTU occupancy
 
-foram_occupancy_s8 <- readRDS('occupancy.rds')
+occupancy_lists <- readRDS('occupancy.rds')
 
-table_s8 <- bind_rows(
-  foram_occupancy_s8$euk %>% mutate(domain = 'Eukaryota'),
-  foram_occupancy_s8$prok %>% mutate(domain = 'Prokaryote')
+occupancy_table <- bind_rows(
+  occupancy_lists$euk %>% mutate(domain = 'Eukaryota'),
+  occupancy_lists$prok %>% mutate(domain = 'Prokaryote')
 ) %>%
   relocate(domain, OTU) %>%
   arrange(domain, desc(occupancy))
 
-write.csv(table_s8, 'Table_S9.csv', row.names = FALSE)
+write.csv(occupancy_table, 'Table_S9.csv', row.names = FALSE)
 
 # Table S10: core microbiome taxa
 
-table_s15 <- readRDS('core_microbiome_taxa.rds') %>%
+core_taxa_table <- readRDS('core_microbiome_taxa.rds') %>%
   select(-level, -scope)
 
 write.csv(
-  table_s15,
+  core_taxa_table,
   'Table_S10.csv',
   row.names = FALSE
 )

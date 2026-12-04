@@ -51,9 +51,9 @@ saveRDS(alpha_tab_prok, 'alpha_prok.rds')
 
 # Per-pool alpha diversity and chloroplast metrics (Table S11)
 
-chl_df_s7 <- readRDS('chloroplast.rds')
+chl_per_pool <- readRDS('chloroplast.rds')
 
-alpha_div_euk_s7 <- readRDS('alpha_euk.rds') %>%
+alpha_euk_per_pool <- readRDS('alpha_euk.rds') %>%
   rownames_to_column('Sample') %>%
   select(Sample, observed, chao1, diversity_shannon) %>%
   rename(
@@ -62,7 +62,7 @@ alpha_div_euk_s7 <- readRDS('alpha_euk.rds') %>%
     shannon_euk = diversity_shannon
   )
 
-alpha_div_prok_s7 <- readRDS('alpha_prok.rds') %>%
+alpha_prok_per_pool <- readRDS('alpha_prok.rds') %>%
   rownames_to_column('Sample') %>%
   select(Sample, observed, chao1, diversity_shannon) %>%
   rename(
@@ -71,7 +71,7 @@ alpha_div_prok_s7 <- readRDS('alpha_prok.rds') %>%
     shannon_prok = diversity_shannon
   )
 
-alpha_div_tot_s7 <- readRDS('alpha_total.rds') %>%
+alpha_tot_per_pool <- readRDS('alpha_total.rds') %>%
   rownames_to_column('Sample') %>%
   select(Sample, observed, chao1, diversity_shannon) %>%
   rename(
@@ -80,10 +80,10 @@ alpha_div_tot_s7 <- readRDS('alpha_total.rds') %>%
     shannon_tot = diversity_shannon
   )
 
-table_s7_per_sample <- chl_df_s7 %>%
-  left_join(alpha_div_tot_s7, by = 'Sample') %>%
-  left_join(alpha_div_euk_s7, by = 'Sample') %>%
-  left_join(alpha_div_prok_s7, by = 'Sample') %>%
+alpha_per_pool <- chl_per_pool %>%
+  left_join(alpha_tot_per_pool, by = 'Sample') %>%
+  left_join(alpha_euk_per_pool, by = 'Sample') %>%
+  left_join(alpha_prok_per_pool, by = 'Sample') %>%
   mutate(
     habitat = case_when(
       grepl('SUR', habitat) ~ 'Surface-dwellers',
@@ -93,11 +93,11 @@ table_s7_per_sample <- chl_df_s7 %>%
     photosymbiosis = if_else(grepl('NO', symbiosis), 'Absent', 'Present')
   )
 
-write.csv(table_s7_per_sample, 'Table_S11.csv', row.names = FALSE)
+write.csv(alpha_per_pool, 'Table_S11.csv', row.names = FALSE)
 
 # Dunn test (clade) and Wilcoxon test (habitat, photosymbiosis), BH-adjusted (Table S12)
 
-long_s7 <- table_s7_per_sample %>%
+alpha_long <- alpha_per_pool %>%
   pivot_longer(
     cols = c(
       chl_relab,
@@ -131,7 +131,7 @@ run_group_test <- function(d) {
   }
 }
 
-table_s7_tests <- long_s7 %>%
+alpha_tests <- alpha_long %>%
   group_by(Response, Grouping) %>%
   group_modify(~ run_group_test(.x)) %>%
   ungroup() %>%
@@ -140,4 +140,4 @@ table_s7_tests <- long_s7 %>%
   ungroup() %>%
   select(-p.adj.signif)
 
-write.csv(table_s7_tests, 'Table_S12.csv', row.names = FALSE)
+write.csv(alpha_tests, 'Table_S12.csv', row.names = FALSE)

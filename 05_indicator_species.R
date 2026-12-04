@@ -82,10 +82,10 @@ saveRDS(tot_res_indic_spec, 'indicator_species.rds')
 
 # Table S16: indicator OTUs
 
-tot_res_indic_spec_s10 <- readRDS('indicator_species.rds')
+indicator_table <- readRDS('indicator_species.rds')
 
 write.csv(
-  tot_res_indic_spec_s10,
+  indicator_table,
   'Table_S16.csv',
   row.names = FALSE
 )

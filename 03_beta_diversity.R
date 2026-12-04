@@ -417,12 +417,12 @@ write.csv(table_3, 'Table_2.csv', row.names = FALSE)
 
 # Table S8: Kruskal-Wallis tests of library size
 
-bacterial_load_s2 <- readRDS('library_size.rds')
+library_size_df <- readRDS('library_size.rds')
 
 kw_test <- function(formula_lhs, formula_rhs_name) {
   kt <- kruskal.test(
     as.formula(paste(formula_lhs, '~', formula_rhs_name)),
-    data = bacterial_load_s2
+    data = library_size_df
   )
   data.frame(
     response = formula_lhs,
@@ -448,13 +448,13 @@ write.csv(kw_results, 'Table_S8.csv', row.names = FALSE)
 
 # Table S13: marginal PERMANOVA
 
-all_results_s4 <- readRDS('permanova.rds')
+permanova_results <- readRDS('permanova.rds')
 
-table_s4_permanova <- all_results_s4 %>%
+permanova_table <- permanova_results %>%
   mutate(Statistic_type = 'Marginal PERMANOVA') %>%
   relocate(Distance, Statistic_type)
 
-write.csv(table_s4_permanova, 'Table_S13.csv', row.names = FALSE)
+write.csv(permanova_table, 'Table_S13.csv', row.names = FALSE)
 
 # Table S14: variance partitioning
 
@@ -478,7 +478,7 @@ write.csv(table_2, 'Table_S14.csv', row.names = FALSE)
 
 zero_handling_sensitivity <- readRDS('zero_handling_tests.rds')
 
-s4_permanova <- zero_handling_sensitivity$permanova %>%
+zero_permanova <- zero_handling_sensitivity$permanova %>%
   transmute(
     Matrix_Method,
     Statistic_type = 'Marginal PERMANOVA (sensitivity)',
@@ -493,7 +493,7 @@ s4_permanova <- zero_handling_sensitivity$permanova %>%
     padj
   )
 
-s4_dbrda <- zero_handling_sensitivity$dbrda %>%
+zero_dbrda <- zero_handling_sensitivity$dbrda %>%
   transmute(
     Matrix_Method,
     Statistic_type = 'Partial dbRDA (sensitivity)',
@@ -508,7 +508,7 @@ s4_dbrda <- zero_handling_sensitivity$dbrda %>%
     padj = NA_real_
   )
 
-table_s4 <- bind_rows(s4_permanova, s4_dbrda) %>%
+zero_handling_table <- bind_rows(zero_permanova, zero_dbrda) %>%
   arrange(Matrix_Method, Statistic_type)
 
-write.csv(table_s4, 'Table_S15.csv', row.names = FALSE)
+write.csv(zero_handling_table, 'Table_S15.csv', row.names = FALSE)
